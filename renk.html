@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ekran Renk Oynayıcı</title>
+<style>
+  :root { --hue: 0; --sat: 100%; --bright: 100%; --contrast: 100%; --tint: 0; }
+  body { margin:0; font-family: system-ui, -apple-system; background:#111; color:#fff; }
+  .stage {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1200px 800px at 50% 50%, #999 0%, #666 40%, #333 70%, #111 100%);
+    filter:
+      hue-rotate(var(--hue)deg)
+      saturate(var(--sat))
+      brightness(var(--bright))
+      contrast(var(--contrast));
+  }
+  .tint {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background: rgba(255, 0, 0, calc(var(--tint) / 100));
+    mix-blend-mode: screen;
+  }
+  .panel {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.6); backdrop-filter: blur(8px);
+    padding: 12px 14px; display: grid; gap: 10px;
+  }
+  .row { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 10px; }
+  input[type="range"] { width: 100%; }
+  .badge { font-variant-numeric: tabular-nums; color:#0ff; }
+  .hint { font-size: 12px; opacity:.8; text-align:center; margin-top:4px;}
+</style>
+</head>
+<body>
+  <div class="stage" id="stage"></div>
+  <div class="tint" id="tint"></div>
+  <div class="panel">
+    <div class="row">
+      <label for="hue">Hue</label>
+      <input id="hue" type="range" min="0" max="360" value="0">
+      <span class="badge" id="vhue">0°</span>
+    </div>
+    <div class="row">
+      <label for="sat">Saturation</label>
+      <input id="sat" type="range" min="0" max="200" value="100">
+      <span class="badge" id="vsat">100%</span>
+    </div>
+    <div class="row">
+      <label for="bright">Brightness</label>
+      <input id="bright" type="range" min="50" max="200" value="100">
+      <span class="badge" id="vbright">100%</span>
+    </div>
+    <div class="row">
+      <label for="contrast">Contrast</label>
+      <input id="contrast" type="range" min="50" max="200" value="100">
+      <span class="badge" id="vcontrast">100%</span>
+    </div>
+    <div class="row">
+      <label for="tint">Kırmızı Tint</label>
+      <input id="tintc" type="range" min="0" max="100" value="0">
+      <span class="badge" id="vtint">0%</span>
+    </div>
+    <div class="hint">Bu sayfa yalnızca görsel filtre uygular, telefon ayarlarını değiştirmez.</div>
+  </div>
+<script>
+  const root = document.documentElement.style;
+  const qs = id => document.getElementById(id);
+  const show = (id,val,suffix) => qs(id).textContent = `${val}${suffix}`;
+  const update = () => {
+    const hue = qs('hue').value;
+    const sat = qs('sat').value;
+    const bright = qs('bright').value;
+    const contrast = qs('contrast').value;
+    const tint = qs('tintc').value;
+    root.setProperty('--hue', hue);
+    root.setProperty('--sat', sat + '%');
+    root.setProperty('--bright', bright + '%');
+    root.setProperty('--contrast', contrast + '%');
+    root.setProperty('--tint', tint);
+    show('vhue', hue, '°');
+    show('vsat', sat, '%');
+    show('vbright', bright, '%');
+    show('vcontrast', contrast, '%');
+    show('vtint', tint, '%');
+  };
+  ['hue','sat','bright','contrast','tintc'].forEach(id => {
+    qs(id).addEventListener('input', update);
+  });
+  update();
+</script>
+</body>
+</html>
